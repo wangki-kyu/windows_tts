@@ -4,18 +4,22 @@ pub mod tts {
         Win32::Media::Speech::{ISpVoice, SpVoice},
         Win32::System::Com::{CoCreateInstance, CoInitialize, CoUninitialize, CLSCTX_ALL},
     };
-    
-    pub fn tts(text : &str) {
+
+    const DEFAULT_SPEED: i32 = -3;
+
+    pub fn tts(text: &str, speed: Option<i32>) {
         unsafe {
             let _ = CoInitialize(None); // COM 라이브러리 초기화
             let voice: ISpVoice = CoCreateInstance(&SpVoice, None, CLSCTX_ALL).unwrap();
-            voice.SetRate(-3).unwrap();
-    
+            voice
+                .SetRate(speed.map_or_else(|| DEFAULT_SPEED, |spd| spd))
+                .unwrap();
+
             // 텍스트 음성 변환
             let text = HSTRING::from(text);
             voice.Speak(&text, 0, None).unwrap();
-    
-            CoUninitialize();   // Com 라이브러리 해제 
+
+            CoUninitialize(); // Com 라이브러리 해제
         }
     }
 
@@ -30,8 +34,7 @@ pub mod tts {
             //     tts(txt);
             // }
 
-            tts("김우용");   
+            tts("김우용", None);
         }
     }
 }
-
